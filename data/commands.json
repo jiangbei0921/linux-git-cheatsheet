@@ -81,6 +81,11 @@
       "group": "linux"
     },
     {
+      "id": "docker",
+      "name": "容器与 Docker",
+      "group": "linux"
+    },
+    {
       "id": "vim",
       "name": "Vim 编辑器",
       "group": "linux"
@@ -19645,6 +19650,846 @@
       "sample": {
         "output": "$ gpg -c secret.txt\n(输入口令后生成 secret.txt.gpg)\n$ gpg -d secret.txt.gpg > secret.txt\n(解密需口令)",
         "explain": "`gpg -c` 对称加密(口令保护)生成 .gpg；`-d` 解密。也可 `-e` 用接收方公钥加密，确保文件机密。"
+      }
+    },
+    {
+      "name": "docker",
+      "category": "docker",
+      "description": "Docker 引擎的命令行总入口。用于查看版本、引擎与系统信息，以及作为所有子命令（run/ps/build…）的命名空间前缀。",
+      "keywords": [
+        "docker",
+        "容器引擎",
+        "版本",
+        "信息"
+      ],
+      "examples": [
+        {
+          "cmd": "docker --version",
+          "desc": "查看客户端版本"
+        },
+        {
+          "cmd": "docker info",
+          "desc": "查看引擎、存储与系统信息"
+        },
+        {
+          "cmd": "docker version",
+          "desc": "分别显示客户端与服务端版本"
+        }
+      ],
+      "frequency": "中",
+      "difficulty": "入门",
+      "pitfalls": "服务端守护进程未启动（Docker daemon 未运行）时，绝大多数子命令会报 Cannot connect to the Docker daemon",
+      "compare": null,
+      "options": null,
+      "sample": {
+        "output": "$ docker --version\nDocker version 26.1.3, build b72abbb\n$ docker info\nClient: Docker Engine - Community\n Server:\n  Containers: 3\n  Running: 1\n  Images: 12\n  Storage Driver: overlay2",
+        "explain": "第1行 `$ docker --version` 打印客户端版本号与构建号。第2行 `docker info` 汇总引擎信息：Client 为客户端；Server 段显示当前容器总数 3（运行中 1）、本地镜像 12、存储驱动 overlay2 等运行时状态。"
+      }
+    },
+    {
+      "name": "docker run",
+      "category": "docker",
+      "description": "基于镜像创建并启动一个容器，是容器化工作流最核心的命令。常用 -d 后台运行、-p 映射端口、-v 挂载存储、-it 交互。",
+      "keywords": [
+        "运行容器",
+        "启动容器",
+        "docker run"
+      ],
+      "examples": [
+        {
+          "cmd": "docker run -it ubuntu bash",
+          "desc": "交互式运行并进入 shell"
+        },
+        {
+          "cmd": "docker run -d -p 8080:80 nginx",
+          "desc": "后台运行并映射端口 主机:容器"
+        },
+        {
+          "cmd": "docker run --rm alpine echo hi",
+          "desc": "运行结束后自动删除容器"
+        }
+      ],
+      "frequency": "高",
+      "difficulty": "入门",
+      "pitfalls": "镜像本地不存在会先自动拉取；-d 后台运行时用 docker logs/exec 交互；端口映射 -p 主机端口:容器端口",
+      "compare": "docker run 每次新建容器；docker start 重启已存在的已停止容器",
+      "options": [
+        {
+          "flag": "-d, --detach",
+          "default": "关闭",
+          "desc": "后台运行容器并返回容器 ID，适合长期服务。"
+        },
+        {
+          "flag": "-i, --interactive",
+          "default": "关闭",
+          "desc": "保持标准输入打开，常与 -t 配合进入交互式 shell。"
+        },
+        {
+          "flag": "-t, --tty",
+          "default": "关闭",
+          "desc": "分配伪终端，使交互式会话有正常行编辑与色彩。"
+        },
+        {
+          "flag": "-p, --publish <主机端口>:<容器端口>",
+          "default": "无",
+          "desc": "将容器端口映射到宿主机端口，可多次指定映射多个。"
+        },
+        {
+          "flag": "-P, --publish-all",
+          "default": "关闭",
+          "desc": "映射镜像 EXPOSE 声明的全部端口到随机高端口。"
+        },
+        {
+          "flag": "-v, --volume <源>:<目标>",
+          "default": "无",
+          "desc": "挂载数据卷或宿主机目录到容器，实现持久化或共享文件。"
+        },
+        {
+          "flag": "--name <名称>",
+          "default": "随机",
+          "desc": "为容器指定可读名称，便于后续 start/stop/exec 引用。"
+        },
+        {
+          "flag": "--rm",
+          "default": "关闭",
+          "desc": "容器退出后自动删除，适合一次性任务避免堆积。"
+        },
+        {
+          "flag": "-e, --env <键值对>",
+          "default": "无",
+          "desc": "向容器内注入环境变量。"
+        },
+        {
+          "flag": "--network <网络名>",
+          "default": "bridge",
+          "desc": "将容器接入指定网络，默认 bridge。"
+        },
+        {
+          "flag": "<镜像> [<命令> [<参数>...]]",
+          "default": "无",
+          "desc": "指定启动镜像及覆盖的启动命令。"
+        }
+      ],
+      "sample": {
+        "output": "$ docker run -d -p 8080:80 --name web nginx:latest\na1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2\n$ docker ps\nCONTAINER ID   IMAGE          PORTS                  NAMES\na1b2c3d4e5f6   nginx:latest   0.0.0.0:8080->80/tcp   web",
+        "explain": "第1行 `docker run -d` 后台启动 nginx 容器，`-p 8080:80` 把宿主 8080 映射到容器 80，`--name web` 命名；返回的字符串是容器 ID。第2-3行 `docker ps` 显示该容器已运行，端口映射已生效（宿主 8080 → 容器 80）。"
+      }
+    },
+    {
+      "name": "docker ps",
+      "category": "docker",
+      "description": "列出容器。默认仅显示运行中的容器，加 -a 显示包括已停止在内的全部容器，加 -q 仅输出容器 ID 便于脚本串联。",
+      "keywords": [
+        "列出容器",
+        "容器列表",
+        "docker ps"
+      ],
+      "examples": [
+        {
+          "cmd": "docker ps",
+          "desc": "列出运行中容器"
+        },
+        {
+          "cmd": "docker ps -a",
+          "desc": "列出全部（含已停止）"
+        },
+        {
+          "cmd": "docker ps -q",
+          "desc": "仅显示容器 ID（便于批量操作）"
+        }
+      ],
+      "frequency": "高",
+      "difficulty": "入门",
+      "pitfalls": "默认只显示运行中的容器；查看已停止容器必须加 -a",
+      "compare": null,
+      "options": [
+        {
+          "flag": "-a, --all",
+          "default": "关闭",
+          "desc": "显示包括已停止在内的全部容器，默认只看运行中。"
+        },
+        {
+          "flag": "-q, --quiet",
+          "default": "关闭",
+          "desc": "仅输出容器 ID，便于 $(docker ps -q) 等脚本串联。"
+        },
+        {
+          "flag": "-l, --latest",
+          "default": "关闭",
+          "desc": "显示最近创建的一个容器（含已停止）。"
+        },
+        {
+          "flag": "-n <数量>",
+          "default": "无",
+          "desc": "仅显示最近创建的 N 个容器。"
+        },
+        {
+          "flag": "--filter <条件>",
+          "default": "无",
+          "desc": "按状态/名称等条件过滤，如 status=exited。"
+        },
+        {
+          "flag": "--no-trunc",
+          "default": "关闭",
+          "desc": "不截断容器 ID 与命令，显示完整内容。"
+        }
+      ],
+      "sample": {
+        "output": "$ docker ps -a\nCONTAINER ID   IMAGE      COMMAND    STATUS                     NAMES\na1b2c3d4e5f6   nginx      \"nginx\"    Up 2 hours                 web\nb7c8d9e0f1a2   ubuntu     \"bash\"     Exited (0) 5 minutes ago   sleepy_elion",
+        "explain": "`docker ps -a` 列出全部容器：web 状态 Up 运行中，sleepy_elion 状态 Exited 已停止并标注退出码与时间。默认 `docker ps`（不加 -a）只显示 Up 的那一行。"
+      }
+    },
+    {
+      "name": "docker images",
+      "category": "docker",
+      "description": "列出本地已拉取/构建的镜像，显示仓库、标签、镜像 ID、创建时间与占用大小。加 -a 还会显示构建产生的中间层镜像。",
+      "keywords": [
+        "镜像列表",
+        "列出镜像",
+        "docker images"
+      ],
+      "examples": [
+        {
+          "cmd": "docker images",
+          "desc": "列出所有本地镜像"
+        },
+        {
+          "cmd": "docker images -a",
+          "desc": "含中间层镜像"
+        },
+        {
+          "cmd": "docker images ubuntu",
+          "desc": "按仓库名筛选"
+        }
+      ],
+      "frequency": "高",
+      "difficulty": "入门",
+      "pitfalls": "新拉取的镜像占用磁盘空间，长期积累可用 docker system prune 清理",
+      "compare": null,
+      "options": [
+        {
+          "flag": "-a, --all",
+          "default": "关闭",
+          "desc": "显示包括中间层在内的全部镜像。"
+        },
+        {
+          "flag": "-q, --quiet",
+          "default": "关闭",
+          "desc": "仅输出镜像 ID，便于批量删除。"
+        },
+        {
+          "flag": "--filter <条件>",
+          "default": "无",
+          "desc": "按条件过滤，如 dangling=true 只看悬空镜像。"
+        },
+        {
+          "flag": "--no-trunc",
+          "default": "关闭",
+          "desc": "不截断镜像 ID，显示完整内容。"
+        }
+      ],
+      "sample": {
+        "output": "$ docker images\nREPOSITORY    TAG       IMAGE ID       CREATED       SIZE\nnginx         latest    605c77e624dd   2 weeks ago   141MB\nubuntu        22.04     2dc39ba059dc   3 weeks ago   77.8MB",
+        "explain": "列出本地镜像：REPOSITORY 仓库名、TAG 标签、IMAGE ID 摘要、CREATED 创建时间、SIZE 占用空间。同一仓库可有多个 TAG（版本）。"
+      }
+    },
+    {
+      "name": "docker pull",
+      "category": "docker",
+      "description": "从镜像仓库（默认 Docker Hub）拉取指定镜像到本地。不指定标签时默认拉取 :latest；生产环境应固定版本标签以保证可复现。",
+      "keywords": [
+        "拉取镜像",
+        "下载镜像",
+        "docker pull"
+      ],
+      "examples": [
+        {
+          "cmd": "docker pull nginx:latest",
+          "desc": "拉取指定标签镜像"
+        },
+        {
+          "cmd": "docker pull ubuntu:22.04",
+          "desc": "拉取固定版本镜像"
+        }
+      ],
+      "frequency": "高",
+      "difficulty": "入门",
+      "pitfalls": "不写标签默认 :latest；生产环境应固定版本标签，避免 latest 漂移导致环境不一致",
+      "compare": null,
+      "options": [
+        {
+          "flag": "<镜像>[:<标签>]",
+          "default": "latest",
+          "desc": "指定要拉取的镜像与标签；缺省标签时拉取 latest。"
+        },
+        {
+          "flag": "--platform <平台>",
+          "default": "随环境",
+          "desc": "拉取指定架构（如 linux/arm64）的镜像。"
+        },
+        {
+          "flag": "-q, --quiet",
+          "default": "关闭",
+          "desc": "静默模式，仅输出镜像摘要。"
+        }
+      ],
+      "sample": {
+        "output": "$ docker pull ubuntu:22.04\n22.04: Pulling from library/ubuntu\nDigest: sha256:0bced47e6e2a...\nStatus: Downloaded newer image for ubuntu:22.04",
+        "explain": "`docker pull ubuntu:22.04` 从 Docker Hub 拉取 ubuntu 仓库的 22.04 标签；输出显示分层下载进度、内容摘要 Digest 与最终状态，镜像随后出现在 `docker images` 中。"
+      }
+    },
+    {
+      "name": "docker push",
+      "category": "docker",
+      "description": "将本地构建好的镜像推送到远程仓库。镜像名需带正确的命名空间/仓库前缀，推送到私有仓库时还需在名称中显式写明 registry 地址。",
+      "keywords": [
+        "推送镜像",
+        "上传镜像",
+        "docker push"
+      ],
+      "examples": [
+        {
+          "cmd": "docker push user/app:v1",
+          "desc": "推送到 Docker Hub（需先 docker login）"
+        },
+        {
+          "cmd": "docker push registry.example.com/app:v1",
+          "desc": "推送到私有仓库"
+        }
+      ],
+      "frequency": "中",
+      "difficulty": "日常",
+      "pitfalls": "推送前镜像名须带正确的仓库前缀/命名空间；未登录会被拒绝；私有仓库通常需显式指定 registry 地址",
+      "compare": null,
+      "options": null,
+      "sample": {
+        "output": "$ docker push myuser/app:v1\nThe push refers to repository [docker.io/myuser/app]\nv1: digest: sha256:9f3c... size: 1234\nv1: pushed",
+        "explain": "推送前镜像名须形如 `myuser/app:v1`（含命名空间）。输出显示推送目标仓库、各层 digest 与最终 pushed 状态；未 `docker login` 会直接失败。"
+      }
+    },
+    {
+      "name": "docker build",
+      "category": "docker",
+      "description": "读取当前目录（或 -f 指定）的 Dockerfile，逐层构建出镜像。末尾的路径参数是构建上下文，会被整体发送给守护进程，需用 .dockerignore 控制范围。",
+      "keywords": [
+        "构建镜像",
+        "编译镜像",
+        "docker build"
+      ],
+      "examples": [
+        {
+          "cmd": "docker build -t app:v1 .",
+          "desc": "用当前目录 Dockerfile 构建并打标签"
+        },
+        {
+          "cmd": "docker build -f Dockerfile.prod -t app:prod .",
+          "desc": "指定 Dockerfile 文件名"
+        }
+      ],
+      "frequency": "高",
+      "difficulty": "日常",
+      "pitfalls": "末尾的 . 是构建上下文路径（会被整体上传），用 .dockerignore 排除无关文件；-t 指定 名称:标签",
+      "compare": null,
+      "options": [
+        {
+          "flag": "-t, --tag <名称>:<标签>",
+          "default": "无",
+          "desc": "为构建出的镜像打名称与标签。"
+        },
+        {
+          "flag": "-f, --file <Dockerfile>",
+          "default": "随环境",
+          "desc": "指定 Dockerfile 路径，默认当前目录下的 Dockerfile。"
+        },
+        {
+          "flag": "--build-arg <键值对>",
+          "default": "无",
+          "desc": "向构建过程传入 ARG 变量。"
+        },
+        {
+          "flag": "--no-cache",
+          "default": "关闭",
+          "desc": "不使用缓存，强制重新执行每一层构建。"
+        },
+        {
+          "flag": "<上下文路径>",
+          "default": "无",
+          "desc": "构建上下文目录，会被整体上传给守护进程。"
+        }
+      ],
+      "sample": {
+        "output": "$ docker build -t app:v1 .\n[+] Building 12.3s (8/8) FINISHED\n => [internal] load build definition from Dockerfile\n => [2/3] RUN apt-get update\n => exporting to image                 app:v1    0b12c3d4e5f6   Done",
+        "explain": "`docker build -t app:v1 .` 用当前目录 Dockerfile 构建，`.` 为构建上下文；输出按层展示（FROM/RUN/...），末尾导出为镜像 app:v1 并给出 IMAGE ID。`.dockerignore` 决定哪些文件被排除在上下文外。"
+      }
+    },
+    {
+      "name": "docker exec",
+      "category": "docker",
+      "description": "在已经运行的容器内执行命令。加 -it 可交互式进入容器 shell，不加则执行单条命令并取回输出，常用于排障与临时操作。",
+      "keywords": [
+        "进入容器",
+        "容器内执行",
+        "docker exec"
+      ],
+      "examples": [
+        {
+          "cmd": "docker exec -it web bash",
+          "desc": "交互式进入容器 shell"
+        },
+        {
+          "cmd": "docker exec web ls /app",
+          "desc": "在容器内执行单条命令"
+        }
+      ],
+      "frequency": "高",
+      "difficulty": "日常",
+      "pitfalls": "只能对运行中的容器使用；进入 shell 用 -it，执行单条命令无需 -i",
+      "compare": null,
+      "options": [
+        {
+          "flag": "-i, --interactive",
+          "default": "关闭",
+          "desc": "保持标准输入打开，适合交互式会话。"
+        },
+        {
+          "flag": "-t, --tty",
+          "default": "关闭",
+          "desc": "分配伪终端，进入 shell 时通常需要。"
+        },
+        {
+          "flag": "-d, --detach",
+          "default": "关闭",
+          "desc": "后台执行命令。"
+        },
+        {
+          "flag": "-u, --user <用户>",
+          "default": "随环境",
+          "desc": "指定在容器内执行命令的用户或 UID。"
+        },
+        {
+          "flag": "<容器> <命令> [<参数>...]",
+          "default": "无",
+          "desc": "目标容器与要在其中执行的命令。"
+        }
+      ],
+      "sample": {
+        "output": "$ docker exec -it web bash\nroot@a1b2c3d4e5f6:/# ls /usr/share/nginx/html\nindex.html  50x.html\nroot@a1b2c3d4e5f6:/# exit",
+        "explain": "`docker exec -it web bash` 在运行中的 web 容器内打开交互式 shell（提示符变为容器主机名）；在容器内可执行 ls 等命令排障，`exit` 退出但不停止容器。"
+      }
+    },
+    {
+      "name": "docker logs",
+      "category": "docker",
+      "description": "查看容器进程的标准输出/标准错误日志。-f 实时跟踪新增内容，--tail N 只看末尾 N 行，是排查容器异常的首要手段。",
+      "keywords": [
+        "容器日志",
+        "查看日志",
+        "docker logs"
+      ],
+      "examples": [
+        {
+          "cmd": "docker logs web",
+          "desc": "查看全部日志"
+        },
+        {
+          "cmd": "docker logs -f web",
+          "desc": "实时跟踪（类似 tail -f）"
+        },
+        {
+          "cmd": "docker logs --tail 50 web",
+          "desc": "仅看最近 50 行"
+        }
+      ],
+      "frequency": "高",
+      "difficulty": "日常",
+      "pitfalls": "日志来自容器进程的标准输出；进程静默则无日志可看",
+      "compare": null,
+      "options": [
+        {
+          "flag": "-f, --follow",
+          "default": "关闭",
+          "desc": "实时跟踪日志新增内容，类似 tail -f。"
+        },
+        {
+          "flag": "--tail <行数>",
+          "default": "无",
+          "desc": "仅显示末尾指定行数，如 --tail 50。"
+        },
+        {
+          "flag": "-t, --timestamps",
+          "default": "关闭",
+          "desc": "在每行前附加时间戳。"
+        },
+        {
+          "flag": "--since <时间>",
+          "default": "无",
+          "desc": "仅显示指定时间之后的日志。"
+        },
+        {
+          "flag": "<容器>",
+          "default": "无",
+          "desc": "要查看日志的容器名称或 ID。"
+        }
+      ],
+      "sample": {
+        "output": "$ docker logs --tail 3 web\n2026-08-16 10:00:01 [notice] nginx/1.25.3\n2026-08-16 10:00:01 [notice] start worker processes\n2026-08-16 10:00:02 [info]  GET / 200",
+        "explain": "`docker logs --tail 3 web` 显示 web 容器最近 3 行日志；这些来自容器内进程的标准输出/错误。加 `-f` 可实时跟踪，是排查访问与报错的首选。"
+      }
+    },
+    {
+      "name": "docker stop",
+      "category": "docker",
+      "description": "向运行中的容器发送 SIGTERM 请求优雅停止，等待超时（默认 10 秒）后再 SIGKILL。可一次停止多个容器或配合 $(docker ps -q) 批量停止。",
+      "keywords": [
+        "停止容器",
+        "docker stop"
+      ],
+      "examples": [
+        {
+          "cmd": "docker stop web",
+          "desc": "优雅停止容器"
+        },
+        {
+          "cmd": "docker stop $(docker ps -q)",
+          "desc": "停止全部运行中容器"
+        }
+      ],
+      "frequency": "高",
+      "difficulty": "入门",
+      "pitfalls": "默认等待 10 秒再强制 kill，可用 -t 调整超时；需立即强制终止用 docker kill",
+      "compare": "docker stop 发送 SIGTERM 优雅退出；docker kill 直接 SIGKILL",
+      "options": [
+        {
+          "flag": "-t, --time <秒>",
+          "default": "10",
+          "desc": "发送 SIGTERM 后等待的宽限秒数，超时再 SIGKILL。"
+        },
+        {
+          "flag": "<容器>...",
+          "default": "无",
+          "desc": "一个或多个要停止的容器，可同时指定多个。"
+        }
+      ],
+      "sample": {
+        "output": "$ docker stop web\nweb\n$ docker ps -a --filter name=web\nCONTAINER ID   IMAGE   STATUS\na1b2c3d4e5f6   nginx   Exited (0)",
+        "explain": "`docker stop web` 向容器发 SIGTERM 优雅停止，返回容器名表示成功；随后 `docker ps -a` 可见其状态变为 Exited(0)。需要立即终止可加 `-t 0` 或直接 `docker kill`。"
+      }
+    },
+    {
+      "name": "docker start",
+      "category": "docker",
+      "description": "重新启动一个已存在但被停止的容器，保留其上一次运行时的文件系统改动。与 docker run 不同，它不会创建新容器。",
+      "keywords": [
+        "启动容器",
+        "docker start"
+      ],
+      "examples": [
+        {
+          "cmd": "docker start web",
+          "desc": "启动已停止容器"
+        },
+        {
+          "cmd": "docker start -a web",
+          "desc": "启动并附加到其输出"
+        }
+      ],
+      "frequency": "中",
+      "difficulty": "入门",
+      "pitfalls": "仅能启动已存在且被停止的容器；新建容器用 docker run",
+      "compare": "docker start 重启已存在的容器（保留文件系统）；docker run 新建容器",
+      "options": null,
+      "sample": {
+        "output": "$ docker start web\nweb\n$ docker ps --filter name=web\nCONTAINER ID   IMAGE   STATUS\na1b2c3d4e5f6   nginx   Up 3 seconds",
+        "explain": "`docker start web` 重启已停止的 web 容器（保留其上一次运行的文件系统）；随后 `docker ps` 显示状态恢复为 Up。注意这是重启既有容器，而非新建。"
+      }
+    },
+    {
+      "name": "docker restart",
+      "category": "docker",
+      "description": "先停止再启动容器，等价于 stop 后接 start，适用于让配置/依赖变更生效或恢复卡住的容器。",
+      "keywords": [
+        "重启容器",
+        "docker restart"
+      ],
+      "examples": [
+        {
+          "cmd": "docker restart web",
+          "desc": "重启运行中的容器"
+        }
+      ],
+      "frequency": "中",
+      "difficulty": "入门",
+      "pitfalls": null,
+      "compare": null,
+      "options": null,
+      "sample": {
+        "output": "$ docker restart web\nweb",
+        "explain": "`docker restart web` 等价于先 stop 再 start，输出容器名表示完成；常用于让配置或依赖变更生效。"
+      }
+    },
+    {
+      "name": "docker rm",
+      "category": "docker",
+      "description": "删除容器及其可写层。运行中的容器需加 -f 强制删除；-v 可一并删除容器挂载的匿名数据卷，避免磁盘残留。",
+      "keywords": [
+        "删除容器",
+        "移除容器",
+        "docker rm"
+      ],
+      "examples": [
+        {
+          "cmd": "docker rm web",
+          "desc": "删除已停止容器"
+        },
+        {
+          "cmd": "docker rm -f web",
+          "desc": "强制删除运行中的容器"
+        },
+        {
+          "cmd": "docker rm $(docker ps -aq)",
+          "desc": "删除全部容器"
+        }
+      ],
+      "frequency": "高",
+      "difficulty": "入门",
+      "pitfalls": "不能删除运行中的容器（除非 -f）；-v 可同时删除其匿名数据卷，避免残留",
+      "compare": "docker rm 删容器（含其可写层）；docker rmi 删镜像",
+      "options": [
+        {
+          "flag": "-f, --force",
+          "default": "关闭",
+          "desc": "强制删除运行中的容器（先 SIGKILL）。"
+        },
+        {
+          "flag": "-v, --volumes",
+          "default": "关闭",
+          "desc": "同时删除容器挂载的匿名数据卷。"
+        },
+        {
+          "flag": "<容器>...",
+          "default": "无",
+          "desc": "一个或多个要删除的容器。"
+        }
+      ],
+      "sample": {
+        "output": "$ docker rm web sleepy_elion\nweb\nsleepy_elion\n$ docker ps -a --filter name=web\n(无输出，容器已删除)",
+        "explain": "`docker rm` 删除已停止的容器，可一次指定多个；删除成功后回显其名。运行中的容器需加 `-f` 强制；`docker ps -a` 已查不到说明删除成功。"
+      }
+    },
+    {
+      "name": "docker rmi",
+      "category": "docker",
+      "description": "删除本地镜像。镜像正被某容器引用时需先删容器，-f 强制删除会产生悬空（dangling）镜像，一般不推荐。",
+      "keywords": [
+        "删除镜像",
+        "移除镜像",
+        "docker rmi"
+      ],
+      "examples": [
+        {
+          "cmd": "docker rmi nginx:latest",
+          "desc": "删除指定镜像"
+        },
+        {
+          "cmd": "docker rmi $(docker images -q)",
+          "desc": "删除全部本地镜像"
+        }
+      ],
+      "frequency": "中",
+      "difficulty": "入门",
+      "pitfalls": "被容器引用的镜像需先删容器或用 -f（会留下悬空镜像，不建议）",
+      "compare": null,
+      "options": null,
+      "sample": {
+        "output": "$ docker rmi nginx:latest\nUntagged: nginx:latest\nDeleted: sha256:605c77e624dd...\n$ docker images nginx\n(无输出，镜像已删除)",
+        "explain": "`docker rmi nginx:latest` 先 Untag 再删除镜像层，输出被删层的摘要；若镜像被某容器引用需先 `docker rm` 该容器。删除后 `docker images` 查不到。"
+      }
+    },
+    {
+      "name": "docker compose",
+      "category": "docker",
+      "description": "基于 compose.yml 声明式地管理多容器应用：一条 up 拉起全部服务与网络，down 整体拆除。现代用 docker compose（空格插件），旧版为 docker-compose 独立二进制。",
+      "keywords": [
+        "编排",
+        "多容器",
+        "compose",
+        "docker compose"
+      ],
+      "examples": [
+        {
+          "cmd": "docker compose up -d",
+          "desc": "按 compose.yml 后台启动全部服务"
+        },
+        {
+          "cmd": "docker compose down",
+          "desc": "停止并移除服务与网络"
+        },
+        {
+          "cmd": "docker compose ps",
+          "desc": "查看编排内服务状态"
+        }
+      ],
+      "frequency": "高",
+      "difficulty": "日常",
+      "pitfalls": "现代用 docker compose（空格，插件）；旧版为 docker-compose（连字符，独立二进制）二者不兼容；依赖当前目录的 compose.yml/compose.yaml",
+      "compare": "docker compose 管理一组服务；单条 docker run 只管一个容器",
+      "options": [
+        {
+          "flag": "up",
+          "default": "无",
+          "desc": "按 compose 文件创建并启动全部服务。"
+        },
+        {
+          "flag": "-d, --detach",
+          "default": "关闭",
+          "desc": "后台运行服务，不占用当前终端。"
+        },
+        {
+          "flag": "down",
+          "default": "无",
+          "desc": "停止并移除服务、网络与默认创建的卷（除非另有声明）。"
+        },
+        {
+          "flag": "ps",
+          "default": "无",
+          "desc": "查看编排内各服务的运行状态。"
+        },
+        {
+          "flag": "logs",
+          "default": "无",
+          "desc": "查看各服务聚合日志，可加 -f 跟踪。"
+        },
+        {
+          "flag": "-f, --file <文件>",
+          "default": "随环境",
+          "desc": "指定 compose 文件名，默认 compose.yml/compose.yaml。"
+        }
+      ],
+      "sample": {
+        "output": "$ docker compose up -d\n[+] Running 3/3\n ✔ Network app_default     Created\n ✔ Container app_web_1     Started\n ✔ Container app_db_1      Started\n$ docker compose ps\nNAME          IMAGE       STATUS      PORTS\napp_web_1     nginx       Up 2 secs   0.0.0.0:8080->80/tcp\napp_db_1      postgres    Up 2 secs   5432/tcp",
+        "explain": "`docker compose up -d` 按 compose.yml 创建网络并后台启动全部服务（web/db）；`docker compose ps` 查看编排内各服务状态与端口。停止并清理用 `docker compose down`。"
+      }
+    },
+    {
+      "name": "docker volume",
+      "category": "docker",
+      "description": "管理命名数据卷，实现容器数据的持久化存储。容器自身的写入层随容器删除而消失，需要长期保存的数据应挂载卷或绑定宿主机目录。",
+      "keywords": [
+        "数据卷",
+        "持久化",
+        "volume",
+        "docker volume"
+      ],
+      "examples": [
+        {
+          "cmd": "docker volume create data",
+          "desc": "创建命名卷"
+        },
+        {
+          "cmd": "docker volume ls",
+          "desc": "列出所有卷"
+        },
+        {
+          "cmd": "docker volume rm data",
+          "desc": "删除卷"
+        }
+      ],
+      "frequency": "中",
+      "difficulty": "日常",
+      "pitfalls": "容器内写入层随容器删除而丢失；需持久化的数据应挂载卷（-v 卷名:路径）或绑定宿主机目录",
+      "compare": null,
+      "options": null,
+      "sample": {
+        "output": "$ docker volume create data\ndata\n$ docker volume ls\nDRIVER    VOLUME NAME\nlocal     data",
+        "explain": "`docker volume create data` 创建名为 data 的命名卷；`docker volume ls` 列出所有卷（驱动多为 local）。容器运行时可用 `-v data:/path` 挂载，数据独立于容器生命周期持久保存。"
+      }
+    },
+    {
+      "name": "docker network",
+      "category": "docker",
+      "description": "管理容器网络，支持 bridge/host/none 等驱动与自定义网络。同一自定义网络内的容器可通过服务名互相访问，是容器互联的基础。",
+      "keywords": [
+        "容器网络",
+        "network",
+        "docker network"
+      ],
+      "examples": [
+        {
+          "cmd": "docker network ls",
+          "desc": "列出网络"
+        },
+        {
+          "cmd": "docker network create mynet",
+          "desc": "创建自定义桥接网络"
+        },
+        {
+          "cmd": "docker network connect mynet web",
+          "desc": "将容器接入网络"
+        }
+      ],
+      "frequency": "中",
+      "difficulty": "日常",
+      "pitfalls": "同一自定义网络内的容器可通过服务名互访；默认 bridge 网络需手动连接才能互通",
+      "compare": null,
+      "options": null,
+      "sample": {
+        "output": "$ docker network create mynet\na1b2c3d4e5f6789...\n$ docker network ls\nNETWORK ID     NAME      DRIVER    SCOPE\na1b2...        mynet     bridge    local\nbridge         bridge    bridge    local",
+        "explain": "`docker network create mynet` 创建自定义桥接网络并返回其 ID；`docker network ls` 列出全部网络（含默认 bridge）。同一自定义网络内容器可通过服务名互访。"
+      }
+    },
+    {
+      "name": "docker system",
+      "category": "docker",
+      "description": "查看 Docker 资源占用并清理闲置资源。system df 汇总镜像/容器/卷占用，system prune 删除停止的容器、悬空镜像与未用网络以释放磁盘。",
+      "keywords": [
+        "清理",
+        "磁盘占用",
+        "system",
+        "docker system"
+      ],
+      "examples": [
+        {
+          "cmd": "docker system df",
+          "desc": "查看镜像/容器/卷占用空间"
+        },
+        {
+          "cmd": "docker system prune",
+          "desc": "删除停止容器、悬空镜像与未用网络"
+        },
+        {
+          "cmd": "docker system prune -a",
+          "desc": "连同未被引用的镜像一并清理"
+        }
+      ],
+      "frequency": "中",
+      "difficulty": "日常",
+      "pitfalls": "prune 会永久删除停止的容器与悬空镜像且不可恢复；-a 还会删除未被任何容器引用的镜像，慎用",
+      "compare": null,
+      "options": [
+        {
+          "flag": "df",
+          "default": "无",
+          "desc": "汇总镜像、容器、卷与构建缓存的磁盘占用。"
+        },
+        {
+          "flag": "prune",
+          "default": "无",
+          "desc": "删除停止的容器、悬空镜像与未用网络。"
+        },
+        {
+          "flag": "-a, --all",
+          "default": "关闭",
+          "desc": "连同未被任何容器引用的镜像一并清理（prune 时）。"
+        },
+        {
+          "flag": "--volumes",
+          "default": "关闭",
+          "desc": "清理未被引用的数据卷（prune 时默认不含卷，需显式开启）。"
+        }
+      ],
+      "sample": {
+        "output": "$ docker system df\nTYPE            TOTAL     ACTIVE    SIZE\nImages          12        5         2.3GB\nContainers      3         1         120MB\nVolumes         2         1         50MB\n$ docker system prune -f\nDeleted Containers: 2\nDeleted Images: 4\nTotal reclaimed space: 1.1GB",
+        "explain": "`docker system df` 汇总镜像/容器/卷占用；`docker system prune -f` 删除停止的容器、悬空镜像与未用网络并回收磁盘（示例回收约 1.1GB）。加 `-a` 还会删除未被引用的镜像，加 `--volumes` 清理未用卷，均不可逆。"
       }
     }
   ]

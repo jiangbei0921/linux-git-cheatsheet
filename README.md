@@ -6,9 +6,9 @@
 
 ## 功能特性
 
-- **518 条命令**：Linux 518 条（含 Vim 编辑器 133 条），覆盖文件操作、进程管理、网络、权限、磁盘、压缩、包管理、环境变量等 17 个分类；每条含中文说明、常用参数示例、典型场景、易错警告与命令对比。
+- **536 条命令**：Linux 536 条（含 Vim 编辑器 133 条），覆盖文件操作、进程管理、网络、权限、磁盘、压缩、包管理、环境变量、容器与 Docker 等 18 个分类；每条含中文说明、常用参数示例、典型场景、易错警告与命令对比。
 - **中文关键词搜索**：输入"删除文件""修改权限""查看日志"等自然语言片段即可匹配对应命令，同时支持命令名检索。
-- **分类导航**：文件操作、进程管理、网络、Vim 编辑器、权限、磁盘、压缩、包管理、环境变量等 17 个分类，按功能分组浏览。
+- **分类导航**：文件操作、进程管理、网络、Vim 编辑器、权限、磁盘、压缩、包管理、环境变量、容器与 Docker 等 18 个分类，按功能分组浏览。
 - **频率 × 难度双标注**：用 `高/中/低` × `入门/日常/进阶` 帮你区分优先级，初学者先看高频入门。
 - **一键复制**：每条命令与示例均可一键复制，界面全中文，离线可用。
 - **执行示例与输出解释**：每条命令均附真实终端输出样例与逐行解读，直观展示参数作用、输出含义与使用场景，帮你"读懂"而不仅是"会用"。
@@ -30,6 +30,7 @@
 
 > 每次改动的简洁记录（完整技术细节见 `docs/技术文档.md`）。在线地址：[https://jiangbei0921.github.io/linux-cheatsheet/](https://jiangbei0921.github.io/linux-cheatsheet/)（GitHub Pages，基于 `main` 分支自动部署，打开即可搜索）。
 
+- **2026-08-16** 新增「容器与 Docker」分类（536 条 / 18 类）：新增 `docker`、`docker run`、`docker ps`、`docker images`、`docker pull`、`docker push`、`docker build`、`docker exec`、`docker logs`、`docker stop`、`docker start`、`docker restart`、`docker rm`、`docker rmi`、`docker compose`、`docker volume`、`docker network`、`docker system` 共 18 条，含中文介绍/选项/输出样例。
 - **2026-08-06** 对照 6 份 Linux 速查 PDF 补充常用命令（518 条 / 17 类）：新增 `bc`、`unlink`、`dirs`、`resize2fs`、`pvcreate`、`lvcreate`、`lpr`、`lpq`、`lprm` 共 9 条，并补全中文介绍/选项/输出样例。
 - **2026-08-06** 新增「环境变量」分类（509 条 / 17 类）：新增 `declare`、`typeset`，并将原散落在「编辑器与工具」「Shell 内建命令」的 `env`、`printenv`、`export` 收拢至该分类，统一环境变量相关指令入口。
 - **2026-08-04** 项目拆分为 linux-cheatsheet 与 git-cheatsheet 两个独立仓库；本仓库专注 Linux 命令（507 条 / 16 类），Git 命令已拆分至 git-cheatsheet。

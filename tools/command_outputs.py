@@ -4049,4 +4049,154 @@ host=github.com
 (响应 git archive --remote, 经协议打包远端仓库)""",
         """`git upload-archive` 服务端组件，处理 `git archive --remote` 请求，把远端指定提交打包传回客户端。"""
     ),
+
+    # ==================== docker ====================
+    "docker": (
+        """$ docker --version
+Docker version 26.1.3, build b72abbb
+$ docker info
+Client: Docker Engine - Community
+ Server:
+  Containers: 3
+  Running: 1
+  Images: 12
+  Storage Driver: overlay2""",
+        """第1行 `$ docker --version` 打印客户端版本号与构建号。第2行 `docker info` 汇总引擎信息：Client 为客户端；Server 段显示当前容器总数 3（运行中 1）、本地镜像 12、存储驱动 overlay2 等运行时状态。"""
+    ),
+    "docker run": (
+        """$ docker run -d -p 8080:80 --name web nginx:latest
+a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2
+$ docker ps
+CONTAINER ID   IMAGE          PORTS                  NAMES
+a1b2c3d4e5f6   nginx:latest   0.0.0.0:8080->80/tcp   web""",
+        """第1行 `docker run -d` 后台启动 nginx 容器，`-p 8080:80` 把宿主 8080 映射到容器 80，`--name web` 命名；返回的字符串是容器 ID。第2-3行 `docker ps` 显示该容器已运行，端口映射已生效（宿主 8080 → 容器 80）。"""
+    ),
+    "docker ps": (
+        """$ docker ps -a
+CONTAINER ID   IMAGE      COMMAND    STATUS                     NAMES
+a1b2c3d4e5f6   nginx      "nginx"    Up 2 hours                 web
+b7c8d9e0f1a2   ubuntu     "bash"     Exited (0) 5 minutes ago   sleepy_elion""",
+        """`docker ps -a` 列出全部容器：web 状态 Up 运行中，sleepy_elion 状态 Exited 已停止并标注退出码与时间。默认 `docker ps`（不加 -a）只显示 Up 的那一行。"""
+    ),
+    "docker images": (
+        """$ docker images
+REPOSITORY    TAG       IMAGE ID       CREATED       SIZE
+nginx         latest    605c77e624dd   2 weeks ago   141MB
+ubuntu        22.04     2dc39ba059dc   3 weeks ago   77.8MB""",
+        """列出本地镜像：REPOSITORY 仓库名、TAG 标签、IMAGE ID 摘要、CREATED 创建时间、SIZE 占用空间。同一仓库可有多个 TAG（版本）。"""
+    ),
+    "docker pull": (
+        """$ docker pull ubuntu:22.04
+22.04: Pulling from library/ubuntu
+Digest: sha256:0bced47e6e2a...
+Status: Downloaded newer image for ubuntu:22.04""",
+        """`docker pull ubuntu:22.04` 从 Docker Hub 拉取 ubuntu 仓库的 22.04 标签；输出显示分层下载进度、内容摘要 Digest 与最终状态，镜像随后出现在 `docker images` 中。"""
+    ),
+    "docker push": (
+        """$ docker push myuser/app:v1
+The push refers to repository [docker.io/myuser/app]
+v1: digest: sha256:9f3c... size: 1234
+v1: pushed""",
+        """推送前镜像名须形如 `myuser/app:v1`（含命名空间）。输出显示推送目标仓库、各层 digest 与最终 pushed 状态；未 `docker login` 会直接失败。"""
+    ),
+    "docker build": (
+        """$ docker build -t app:v1 .
+[+] Building 12.3s (8/8) FINISHED
+ => [internal] load build definition from Dockerfile
+ => [2/3] RUN apt-get update
+ => exporting to image                 app:v1    0b12c3d4e5f6   Done""",
+        """`docker build -t app:v1 .` 用当前目录 Dockerfile 构建，`.` 为构建上下文；输出按层展示（FROM/RUN/...），末尾导出为镜像 app:v1 并给出 IMAGE ID。`.dockerignore` 决定哪些文件被排除在上下文外。"""
+    ),
+    "docker exec": (
+        """$ docker exec -it web bash
+root@a1b2c3d4e5f6:/# ls /usr/share/nginx/html
+index.html  50x.html
+root@a1b2c3d4e5f6:/# exit""",
+        """`docker exec -it web bash` 在运行中的 web 容器内打开交互式 shell（提示符变为容器主机名）；在容器内可执行 ls 等命令排障，`exit` 退出但不停止容器。"""
+    ),
+    "docker logs": (
+        """$ docker logs --tail 3 web
+2026-08-16 10:00:01 [notice] nginx/1.25.3
+2026-08-16 10:00:01 [notice] start worker processes
+2026-08-16 10:00:02 [info]  GET / 200""",
+        """`docker logs --tail 3 web` 显示 web 容器最近 3 行日志；这些来自容器内进程的标准输出/错误。加 `-f` 可实时跟踪，是排查访问与报错的首选。"""
+    ),
+    "docker stop": (
+        """$ docker stop web
+web
+$ docker ps -a --filter name=web
+CONTAINER ID   IMAGE   STATUS
+a1b2c3d4e5f6   nginx   Exited (0)""",
+        """`docker stop web` 向容器发 SIGTERM 优雅停止，返回容器名表示成功；随后 `docker ps -a` 可见其状态变为 Exited(0)。需要立即终止可加 `-t 0` 或直接 `docker kill`。"""
+    ),
+    "docker start": (
+        """$ docker start web
+web
+$ docker ps --filter name=web
+CONTAINER ID   IMAGE   STATUS
+a1b2c3d4e5f6   nginx   Up 3 seconds""",
+        """`docker start web` 重启已停止的 web 容器（保留其上一次运行的文件系统）；随后 `docker ps` 显示状态恢复为 Up。注意这是重启既有容器，而非新建。"""
+    ),
+    "docker restart": (
+        """$ docker restart web
+web""",
+        """`docker restart web` 等价于先 stop 再 start，输出容器名表示完成；常用于让配置或依赖变更生效。"""
+    ),
+    "docker rm": (
+        """$ docker rm web sleepy_elion
+web
+sleepy_elion
+$ docker ps -a --filter name=web
+(无输出，容器已删除)""",
+        """`docker rm` 删除已停止的容器，可一次指定多个；删除成功后回显其名。运行中的容器需加 `-f` 强制；`docker ps -a` 已查不到说明删除成功。"""
+    ),
+    "docker rmi": (
+        """$ docker rmi nginx:latest
+Untagged: nginx:latest
+Deleted: sha256:605c77e624dd...
+$ docker images nginx
+(无输出，镜像已删除)""",
+        """`docker rmi nginx:latest` 先 Untag 再删除镜像层，输出被删层的摘要；若镜像被某容器引用需先 `docker rm` 该容器。删除后 `docker images` 查不到。"""
+    ),
+    "docker compose": (
+        """$ docker compose up -d
+[+] Running 3/3
+ ✔ Network app_default     Created
+ ✔ Container app_web_1     Started
+ ✔ Container app_db_1      Started
+$ docker compose ps
+NAME          IMAGE       STATUS      PORTS
+app_web_1     nginx       Up 2 secs   0.0.0.0:8080->80/tcp
+app_db_1      postgres    Up 2 secs   5432/tcp""",
+        """`docker compose up -d` 按 compose.yml 创建网络并后台启动全部服务（web/db）；`docker compose ps` 查看编排内各服务状态与端口。停止并清理用 `docker compose down`。"""
+    ),
+    "docker volume": (
+        """$ docker volume create data
+data
+$ docker volume ls
+DRIVER    VOLUME NAME
+local     data""",
+        """`docker volume create data` 创建名为 data 的命名卷；`docker volume ls` 列出所有卷（驱动多为 local）。容器运行时可用 `-v data:/path` 挂载，数据独立于容器生命周期持久保存。"""
+    ),
+    "docker network": (
+        """$ docker network create mynet
+a1b2c3d4e5f6789...
+$ docker network ls
+NETWORK ID     NAME      DRIVER    SCOPE
+a1b2...        mynet     bridge    local
+bridge         bridge    bridge    local""",
+        """`docker network create mynet` 创建自定义桥接网络并返回其 ID；`docker network ls` 列出全部网络（含默认 bridge）。同一自定义网络内容器可通过服务名互访。"""
+    ),
+    "docker system": (
+        """$ docker system df
+TYPE            TOTAL     ACTIVE    SIZE
+Images          12        5         2.3GB
+Containers      3         1         120MB
+Volumes         2         1         50MB
+$ docker system prune -f
+Deleted Containers: 2
+Deleted Images: 4
+Total reclaimed space: 1.1GB""",
+        """`docker system df` 汇总镜像/容器/卷占用；`docker system prune -f` 删除停止的容器、悬空镜像与未用网络并回收磁盘（示例回收约 1.1GB）。加 `-a` 还会删除未被引用的镜像，加 `--volumes` 清理未用卷，均不可逆。"""
+    ),
 }
